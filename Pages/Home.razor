@@ -1,0 +1,482 @@
+﻿@page "/"
+@inject IJSRuntime J
+
+<div class="container mt-4">
+    <h1 class="text-center mb-4">🔄 Универсальный конвертер величин</h1>
+
+    <div class="row g-4">
+        <!-- Задача 1: Конвертация веса -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">⚖️ Конвертация веса</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Значение</label>
+                        <input type="number" @bind="weightValue" class="form-control" placeholder="Введите число" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Из</label>
+                        <select @bind="weightFromUnit" class="form-select">
+                            <option value="kg">Килограммы (кг)</option>
+                            <option value="g">Граммы (г)</option>
+                            <option value="t">Тонны (т)</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">В</label>
+                        <select @bind="weightToUnit" class="form-select">
+                            <option value="kg">Килограммы (кг)</option>
+                            <option value="g">Граммы (г)</option>
+                            <option value="t">Тонны (т)</option>
+                        </select>
+                    </div>
+                    <button @onclick="ConvertWeight" class="btn btn-primary w-100">Конвертировать</button>
+                    @if (weightResult.HasValue)
+                    {
+                        <div class="alert alert-success mt-3 mb-0">
+                            <strong>Результат:</strong> @weightResult.Value.ToString("F4")
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Задача 2: Конвертация длины -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">📏 Конвертация длины</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Значение</label>
+                        <input type="number" @bind="lengthValue" class="form-control" placeholder="Введите число" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Из</label>
+                        <select @bind="lengthFromUnit" class="form-select">
+                            <option value="m">Метры (м)</option>
+                            <option value="cm">Сантиметры (см)</option>
+                            <option value="km">Километры (км)</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">В</label>
+                        <select @bind="lengthToUnit" class="form-select">
+                            <option value="m">Метры (м)</option>
+                            <option value="cm">Сантиметры (см)</option>
+                            <option value="km">Километры (км)</option>
+                        </select>
+                    </div>
+                    <button @onclick="ConvertLength" class="btn btn-success w-100">Конвертировать</button>
+                    @if (lengthResult.HasValue)
+                    {
+                        <div class="alert alert-success mt-3 mb-0">
+                            <strong>Результат:</strong> @lengthResult.Value.ToString("F4")
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Задача 3: Конвертация валюты -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">💵 Конвертация валюты</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Значение</label>
+                        <input type="number" @bind="currencyValue" class="form-control" placeholder="Введите число" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Из</label>
+                        <select @bind="currencyFromUnit" class="form-select">
+                            <option value="USD">Доллар (USD)</option>
+                            <option value="EUR">Евро (EUR)</option>
+                            <option value="RUB">Рубль (RUB)</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">В</label>
+                        <select @bind="currencyToUnit" class="form-select">
+                            <option value="USD">Доллар (USD)</option>
+                            <option value="EUR">Евро (EUR)</option>
+                            <option value="RUB">Рубль (RUB)</option>
+                        </select>
+                    </div>
+                    <button @onclick="ConvertCurrency" class="btn btn-warning w-100">Конвертировать</button>
+                    @if (currencyResult.HasValue)
+                    {
+                        <div class="alert alert-success mt-3 mb-0">
+                            <strong>Результат:</strong> @currencyResult.Value.ToString("F2")
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Задача 4: Конвертация веса и валюты (Золото) -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">🏆 Вес золота → Валюта</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Вес</label>
+                        <input type="number" @bind="goldWeightValue" class="form-control" placeholder="Введите вес" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Единица веса</label>
+                        <select @bind="goldWeightUnit" class="form-select">
+                            <option value="g">Граммы (г)</option>
+                            <option value="kg">Килограммы (кг)</option>
+                            <option value="oz">Тройские унции (oz)</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Валюта</label>
+                        <select @bind="goldCurrencyUnit" class="form-select">
+                            <option value="RUB">Рубли (RUB)</option>
+                            <option value="USD">Доллары (USD)</option>
+                            <option value="EUR">Евро (EUR)</option>
+                        </select>
+                    </div>
+                    <button @onclick="ConvertGoldToCurrency" class="btn btn-danger w-100">Рассчитать стоимость</button>
+                    @if (goldResult.HasValue)
+                    {
+                        <div class="alert alert-success mt-3 mb-0">
+                            <strong>Стоимость:</strong> @goldResult.Value.ToString("F2")
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- История конвертаций -->
+    <div class="card mt-5 shadow-sm">
+        <div class="card-header bg-secondary text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">📜 История конвертаций</h5>
+            <button @onclick="ClearHistory" class="btn btn-sm btn-danger">Очистить историю</button>
+        </div>
+        <div class="card-body">
+            @if (historyItems.Count == 0)
+            {
+                <p class="text-muted text-center mb-0">История пуста. Выполните конвертацию, чтобы добавить записи.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Время</th>
+                                <th>Операция</th>
+                                <th>Входное значение</th>
+                                <th>Результат</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in historyItems.OrderByDescending(x => x.Timestamp))
+                            {
+                                <tr>
+                                    <td>@item.Timestamp.ToString("HH:mm:ss")</td>
+                                    <td>@item.OperationName</td>
+                                    <td>@item.InputValue @item.InputUnit</td>
+                                    <td>@item.OutputValue @item.OutputUnit</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    // Инъекция JS Runtime для работы с localStorage
+    [Inject]
+    private IJSRuntime JS { get; set; } = null!;
+
+    // Модель для истории
+    private class HistoryItem
+    {
+        public string OperationName { get; set; } = string.Empty; // Название операции ("Конвертация веса" и тд)
+        public string InputValue { get; set; } = string.Empty; // Входное значение (строка, форматированное)
+        public string InputUnit { get; set; } = string.Empty; // Единица измерения на входе
+        public string OutputValue { get; set; } = string.Empty; // Результат конвертации
+        public string OutputUnit { get; set; } = string.Empty; // Единица измерения результата
+        public DateTime Timestamp { get; set; } = DateTime.Now; // Время выполнения операции
+    }
+
+    private List<HistoryItem> historyItems = new();
+
+    // Вес
+    private double weightValue = 1;
+    private string weightFromUnit = "kg";
+    private string weightToUnit = "g";
+    private double? weightResult = null;
+
+    // Длина
+    private double lengthValue = 1;
+    private string lengthFromUnit = "m";
+    private string lengthToUnit = "cm";
+    private double? lengthResult = null;
+
+    // Валюта
+    private double currencyValue = 1;
+    private string currencyFromUnit = "USD";
+    private string currencyToUnit = "RUB";
+    private double? currencyResult = null;
+
+    // Золото
+    private double goldWeightValue = 1;
+    private string goldWeightUnit = "g";
+    private string goldCurrencyUnit = "RUB";
+    private double? goldResult = null;
+
+    // Загрузка истории из localStorage при инициализации
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadHistoryFromStorage();
+    }
+
+    // Сохранение истории в localStorage
+    private async Task SaveHistoryToStorage()
+    {
+        try
+        {
+            var json = System.Text.Json.JsonSerializer.Serialize(historyItems);
+            await JS.InvokeVoidAsync("localStorage.setItem", "converterHistory", json);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Ошибка при сохранении истории: {ex.Message}");
+        }
+    }
+
+    // Загрузка истории из localStorage
+    private async Task LoadHistoryFromStorage()
+    {
+        try
+        {
+            var json = await JS.InvokeAsync<string>("localStorage.getItem", "converterHistory");
+            if (!string.IsNullOrEmpty(json))
+            {
+                historyItems = System.Text.Json.JsonSerializer.Deserialize<List<HistoryItem>>(json) ?? new List<HistoryItem>();
+                StateHasChanged();
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Ошибка при загрузке истории: {ex.Message}");
+            historyItems = new List<HistoryItem>();
+        }
+    }
+
+    // Очистка истории
+    private async Task ClearHistory()
+    {
+        historyItems.Clear();
+        await SaveHistoryToStorage();
+        StateHasChanged();
+    }
+
+    // Добавление записи в историю с автоматическим сохранением
+    private async Task AddToHistory(HistoryItem item)
+    {
+        historyItems.Add(item);
+        await SaveHistoryToStorage();
+    }
+
+// 1. ВЫНЕСЕННАЯ ЛОГИКА КОНВЕРТАЦИИ (можно положить в отдельный файл)
+private static double ConvertWeightLogic(double value, string fromUnit, string toUnit)
+{
+    // Конвертируем в килограммы
+    double kg = fromUnit switch
+    {
+        "g" => value / 1000,
+        "t" => value * 1000,
+        _ => value
+    };
+
+    // Конвертируем из килограммов в целевую единицу
+    return toUnit switch
+    {
+        "g" => kg * 1000,
+        "t" => kg / 1000,
+        _ => kg
+    };
+}
+
+// 2. ОЧИЩЕННЫЙ МЕТОД КОМПОНЕНТА
+private async Task ConvertWeight()
+{
+
+     if (weightValue <= 0) return;
+
+    // Вызываем чистую логику конвертации
+    double result = ConvertWeightLogic(weightValue, weightFromUnit, weightToUnit);
+    
+    weightResult = result;
+
+    await AddToHistory(new HistoryItem
+    {
+        OperationName = "Конвертация веса",
+        InputValue = weightValue.ToString("F4"),
+        InputUnit = GetUnitName(weightFromUnit, "weight"),
+        OutputValue = result.ToString("F4"),
+        OutputUnit = GetUnitName(weightToUnit, "weight")
+    });
+}
+
+    // Конвертация длины
+    private async Task ConvertLength()
+    {
+
+         if (lengthValue <= 0) return;
+
+        // Конвертируем в метры
+        double meters = lengthFromUnit switch
+        {
+            "cm" => lengthValue / 100,
+            "km" => lengthValue * 1000,
+            _ => lengthValue
+        };
+
+        // Конвертируем из метров в целевую единицу
+        double result = lengthToUnit switch
+        {
+            "cm" => meters * 100,
+            "km" => meters / 1000,
+            _ => meters
+        };
+
+        lengthResult = result;
+
+        await AddToHistory(new HistoryItem
+            {
+                OperationName = "Конвертация длины",
+                InputValue = lengthValue.ToString("F4"),
+                InputUnit = GetUnitName(lengthFromUnit, "length"),
+                OutputValue = result.ToString("F4"),
+                OutputUnit = GetUnitName(lengthToUnit, "length")
+            });
+    }
+
+    // Конвертация валюты
+    private async Task ConvertCurrency()
+    {
+         
+       if (currencyValue <= 0) return;
+        // Курсы валют (относительно RUB)
+        var rates = new Dictionary<string, double>
+        {
+            { "RUB", 1.0 },
+            { "USD", 90.0 },    // 1 USD = 90 RUB
+            { "EUR", 98.0 }     // 1 EUR = 98 RUB
+        };
+
+        // Конвертируем в рубли
+        double rub = currencyValue * rates[currencyFromUnit];
+
+        // Конвертируем из рублей в целевую валюту
+        double result = rub / rates[currencyToUnit];
+
+        currencyResult = result;
+
+        await AddToHistory(new HistoryItem
+            {
+                OperationName = "Конвертация валюты",
+                InputValue = currencyValue.ToString("F2"),
+                InputUnit = GetUnitName(currencyFromUnit, "currency"),
+                OutputValue = result.ToString("F2"),
+                OutputUnit = GetUnitName(currencyToUnit, "currency")
+            });
+    }
+
+    // Конвертация веса золота в валюту
+    private async Task ConvertGoldToCurrency()
+    {
+       
+         if (goldWeightValue <= 0) return;
+        // Цена золота за 1 грамм в рублях
+        const double goldPricePerGramRub = 5000;
+
+        // Курсы валют
+        var rates = new Dictionary<string, double>
+        {
+            { "RUB", 1.0 },
+            { "USD", 90.0 },
+            { "EUR", 98.0 }
+        };
+
+        // Конвертируем вес в граммы
+        double grams = goldWeightUnit switch
+        {
+            "kg" => goldWeightValue * 1000,
+            "oz" => goldWeightValue * 31.1035, // 1 тройская унция = 31.1035 г
+            _ => goldWeightValue
+        };
+
+        // Стоимость в рублях
+        double rubPrice = grams * goldPricePerGramRub;
+
+        // Конвертируем в выбранную валюту
+        double result = rubPrice / rates[goldCurrencyUnit];
+
+        goldResult = result;
+
+        await AddToHistory(new HistoryItem
+            {
+                OperationName = "Конвертация золота",
+                InputValue = goldWeightValue.ToString("F4"),
+                InputUnit = GetUnitName(goldWeightUnit, "gold"),
+                OutputValue = result.ToString("F2"),
+                OutputUnit = GetUnitName(goldCurrencyUnit, "currency")
+            });
+    }
+
+    // Вспомогательный метод для получения читаемых названий единиц
+    private string GetUnitName(string unitCode, string category)
+    {
+        return category switch
+        {
+            "weight" => unitCode switch
+            {
+                "kg" => "кг",
+                "g" => "г",
+                "t" => "т",
+                _ => unitCode
+            },
+            "length" => unitCode switch
+            {
+                "m" => "м",
+                "cm" => "см",
+                "km" => "км",
+                _ => unitCode
+            },
+            "currency" => unitCode switch
+            {
+                "USD" => "USD",
+                "EUR" => "EUR",
+                "RUB" => "RUB",
+                _ => unitCode
+            },
+            "gold" => unitCode switch
+            {
+                "g" => "г",
+                "kg" => "кг",
+                "oz" => "тр. унц.",
+                _ => unitCode
+            },
+            _ => unitCode
+        };
+    }
+}
